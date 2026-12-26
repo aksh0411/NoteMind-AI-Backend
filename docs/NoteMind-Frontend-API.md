@@ -91,7 +91,6 @@ Logout success:
 {
   "success": true,
   "message": "Logged out successfully",
-  "data": null,
   "timestamp": "..."
 }
 ```
@@ -360,7 +359,6 @@ Error shape (from `ApiResponse.error` via global exception handler):
 {
   "success": false,
   "message": "Error message",
-  "data": null,
   "timestamp": "ISO-8601 instant"
 }
 ```
