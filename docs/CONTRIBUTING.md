@@ -444,7 +444,7 @@ Checklist:
 Feel free to:
 - Open an issue for discussion
 - Ask in PR comments
-- Email: sukhmmeet@gmail.com
+- Email: officialsukhmeet9@gmail.com
 - Check [Security Policy](SECURITY.md) for security issues
 
 ---
