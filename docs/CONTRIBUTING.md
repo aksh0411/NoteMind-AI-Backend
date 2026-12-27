@@ -39,6 +39,44 @@ Use a clear Conventional Commit-style message, such as:
 fix(auth): persist refresh token revocation
 docs(setup): clarify Redis configuration
 ```
+// ✅ Good response
+"Good point! I'll add validation for that edge case."
+
+// ✅ Good response
+"I disagree slightly because... Would this alternative work better?"
+
+// ❌ Bad response
+"That's how I want it."
+```
+
+---
+
+## Before Pushing Final PR
+
+Checklist:
+
+- [ ] `./gradlew clean test` passes
+- [ ] No new warnings
+- [ ] Commits follow convention
+- [ ] PR description is clear
+- [ ] Documentation is updated
+- [ ] No hardcoded values (use properties)
+- [ ] No commented-out code
+- [ ] No debug statements
+- [ ] Environment variables properly used
+- [ ] Related issues are referenced
+
+---
+
+## Questions?
+
+Feel free to:
+- Open an issue for discussion
+- Ask in PR comments
+- Email: officialsukhmeet9@gmail.com
+- Check [Security Policy](SECURITY.md) for security issues
+
+---
 
 Push your branch and open a pull request against `main`. Describe the problem,
 the change, and the tests you ran. Call out any changes to API behavior or
