@@ -6,9 +6,9 @@ import com.dhaliwal.notemind.exception.RefreshTokenExpiredException;
 import com.dhaliwal.notemind.security.refresh.dto.RefreshRequestDto;
 import com.dhaliwal.notemind.security.refresh.dto.RefreshResponseDto;
 import com.dhaliwal.notemind.security.util.AuthUtil;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -20,7 +20,7 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthUtil authUtil;
 
-    @Transactional(noRollbackFor = RefreshTokenExpiredException.class)
+    @Transactional
     public RefreshResponseDto refreshToken(RefreshRequestDto refreshRequestDto) {
         String hash = authUtil.hashToken(refreshRequestDto.getRefreshToken());
 
