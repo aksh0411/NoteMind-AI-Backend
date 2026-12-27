@@ -1,6 +1,5 @@
 HELP.md
 .gradle
-.history
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
@@ -48,3 +47,4 @@ Thumbs.db
 # Logs
 *.log
 
+/.history/
