@@ -1,103 +1,250 @@
-# Setup
+# Setup & Installation Guide
 
-## Requirements
+## Prerequisites
 
-- JDK 21
-- PostgreSQL
-- Redis
-- Google AI, OpenRouter, and Cloudinary credentials
+| Requirement | Version | Link |
+|---|---|---|
+| Java | 21+ | [Download OpenJDK](https://adoptium.net/temurin/releases/?version=21) |
+| PostgreSQL | 13+ | [Download](https://www.postgresql.org/download/) |
+| Redis | 6+ | [Download](https://redis.io/download/) |
+| Gradle | 7.6+ | [Download](https://gradle.org/releases/) |
+| Git | Latest | [Download](https://git-scm.com/) |
+| Cloudinary Account | Free | [Sign Up](https://cloudinary.com/users/register/free) |
 
-Gradle is provided by the checked-in wrapper; a separate Gradle installation is
-not required.
+**API Keys Required:**
+- Google AI Gemini API key ([Get it here](https://makersuite.google.com/app/apikey))
+- OpenRouter API key ([Get it here](https://openrouter.ai/))
 
-## Get the source
+---
+
+## Installation Steps
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/sukhmmeet/NoteMind-AI-Backend.git
-cd NoteMind-AI-Backend
+git clone https://github.com/sukhmmeet/NoteMind-AI.git
+cd NoteMind-AI/backend
 ```
 
-Commands below assume the repository root as the working directory.
+### 2. Create PostgreSQL Database
 
-## Configure services
+Connect to PostgreSQL and create a new database:
 
-Create a PostgreSQL database for the application, then start PostgreSQL and a
-Redis instance. Export the environment variables used by
-`src/main/resources/application.properties` and `application.yml`:
+```sql
+-- Connect to PostgreSQL
+psql -U postgres
+
+-- Create database
+CREATE DATABASE notemind_ai;
+
+-- Verify
+\l
+```
+
+### 3. Configure Environment Variables
+
+#### Linux/macOS
 
 ```bash
 export DB_URL="jdbc:postgresql://localhost:5432/notemind_ai"
 export DB_USERNAME="postgres"
-export DB_PASSWORD="your-database-password"
-export JWT_SECRET_KEY="$(openssl rand -base64 32)"
-export GOOGLE_API_KEY="your-google-ai-key"
-export OPENROUTER_API_KEY="your-openrouter-key"
+export DB_PASSWORD="your_password"
+export JWT_SECRET_KEY="your-256-bit-secret-key-min-32-chars"
+export GOOGLE_API_KEY="AIza..."
+export OPENROUTER_API_KEY="sk-or-..."
 export CLOUD_NAME_CLOUDINARY="your-cloud-name"
-export CLOUD_API_KEY_CLOUDINARY="your-cloudinary-api-key"
-export CLOUD_API_SECRET_CLOUDINARY="your-cloudinary-api-secret"
-export REDIS_HOST="localhost"
-export REDIS_PORT="6379"
-export REDIS_USERNAME="default"
-export REDIS_PASSWORD="your-redis-password"
-export REDIS_SSL_ENABLED="false"
+export CLOUD_API_KEY_CLOUDINARY="123456789012345"
+export CLOUD_API_SECRET_CLOUDINARY="abcDEF..."
 ```
 
-Use the Redis username, password, port, and TLS setting required by your Redis
-provider. The application defaults `REDIS_PORT` to `19567`, `REDIS_USERNAME` to
-`default`, and `REDIS_SSL_ENABLED` to `false`; `REDIS_HOST` and
-`REDIS_PASSWORD` must be set. For a local Redis instance, set its password to
-match `REDIS_PASSWORD`.
+#### Windows PowerShell
 
-All database, JWT, AI-provider, Cloudinary, and Redis properties above are
-required by the current application configuration. Keep real credentials out of
-source control. `JWT_SECRET_KEY` must contain at least 32 bytes; changing it
-invalidates existing access tokens.
+```powershell
+$env:DB_URL="jdbc:postgresql://localhost:5432/notemind_ai"
+$env:DB_USERNAME="postgres"
+$env:DB_PASSWORD="your_password"
+$env:JWT_SECRET_KEY="your-256-bit-secret-key-min-32-chars"
+$env:GOOGLE_API_KEY="AIza..."
+$env:OPENROUTER_API_KEY="sk-or-..."
+$env:CLOUD_NAME_CLOUDINARY="your-cloud-name"
+$env:CLOUD_API_KEY_CLOUDINARY="123456789012345"
+$env:CLOUD_API_SECRET_CLOUDINARY="abcDEF..."
+# Set this to true only when your Redis provider requires TLS.
+$env:REDIS_SSL_ENABLED="false"
+```
 
-PowerShell uses `$env:NAME="value"` in place of `export NAME="value"`. Set the
-same variables in the terminal that will start Gradle.
+#### Windows Command Prompt
 
-## Build, test, and run
+```cmd
+set DB_URL=jdbc:postgresql://localhost:5432/notemind_ai
+set DB_USERNAME=postgres
+set DB_PASSWORD=your_password
+set JWT_SECRET_KEY=your-256-bit-secret-key-min-32-chars
+REM ... and so on
+```
+
+> **💡 Tip:** For local development only, you can uncomment the values in `application.properties` and set them directly.
+
+### 4. Start Services
+
+#### PostgreSQL
 
 ```bash
-./gradlew test
+# macOS
+brew services start postgresql
+
+# Linux
+sudo systemctl start postgresql
+
+# Windows
+# Open pgAdmin 4 or use PostgreSQL installer
+```
+
+#### Redis
+
+```bash
+# macOS
+brew services start redis
+
+# Linux
+sudo systemctl start redis-server
+
+# Windows (WSL or native)
+redis-server
+```
+
+### 5. Run the Application
+
+```bash
+# Build the project
+./gradlew build
+
+# Run the application
 ./gradlew bootRun
+
+# Or run directly with Java
+java -jar build/libs/notemind-api-0.0.1-SNAPSHOT.jar
 ```
 
-The API is served under `http://localhost:8080/api/v1`. For example, submit a
-signup request with a JSON body:
+### 6. Verify Installation
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/auth/signup \
-  -H "Content-Type: application/json" \
-  -d '{"username":"example","password":"replace-with-a-password"}'
+curl http://localhost:8080/api/v1/auth/signup
+# Should return 400 (missing body) - means server is running!
 ```
 
-See the [API reference](API.md) for all endpoints and payloads.
+The API will be available at: **http://localhost:8080/api/v1**
 
-## Tests
+---
 
-Unit tests do not require PostgreSQL. Repository tests using the `test` profile
-connect to `jdbc:postgresql://localhost:5432/notemind_ai_test` by default. You
-can override the test connection with `TEST_DB_URL`, `TEST_DB_USERNAME`, and
-`TEST_DB_PASSWORD`. Create a separate test database before running those tests;
-never point the test profile at a database containing data you need to keep.
+## Docker Setup (Optional)
 
-Run one unit test class without running the database-backed tests:
+For a complete containerized setup:
+
+### 1. Create docker-compose.yml
+
+```yaml
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: notemind-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: notemind_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: notemind-cache
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notemind-api
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/notemind_ai
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      CLOUD_NAME_CLOUDINARY: ${CLOUD_NAME_CLOUDINARY}
+      CLOUD_API_KEY_CLOUDINARY: ${CLOUD_API_KEY_CLOUDINARY}
+      CLOUD_API_SECRET_CLOUDINARY: ${CLOUD_API_SECRET_CLOUDINARY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - notemind-network
+
+volumes:
+  postgres_data:
+
+networks:
+  notemind-network:
+    driver: bridge
+```
+
+### 2. Create Dockerfile
+
+```dockerfile
+FROM openjdk:21-slim
+
+WORKDIR /app
+
+COPY build/libs/notemind-api-0.0.1-SNAPSHOT.jar app.jar
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+### 3. Build and Run
 
 ```bash
-./gradlew test --tests 'com.dhaliwal.notemind.security.refresh.RefreshTokenServiceTest'
+# Create .env file
+echo "JWT_SECRET_KEY=your-secret" > .env
+echo "GOOGLE_API_KEY=AIza..." >> .env
+# ... add other keys
+
+# Build and start
+docker-compose up -d
+
+# View logs
+docker-compose logs -f backend
+
+# Stop
+docker-compose down
 ```
 
-## Docker
+---
 
-The repository Dockerfile builds the application image:
+## Next Steps
 
-```bash
-docker build -t notemind-api .
-```
-
-PostgreSQL and Redis are not included in the image. Provide them separately and
-pass the same application environment variables when starting the container.
-Database and Redis hosts must be reachable from inside the container; `localhost`
-inside the container refers to the container itself. The project does not include
-a Docker Compose file.
+- 📖 Read [API Documentation](API.md)
+- 🧪 Run [Tests](../README.md#-testing)
+- 🔐 Review [Security Practices](SECURITY.md)
+- 🐛 Check [Troubleshooting Guide](TROUBLESHOOTING.md)
