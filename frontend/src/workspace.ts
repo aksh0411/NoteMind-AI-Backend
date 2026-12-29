@@ -3,9 +3,12 @@ export type Note = {
   title: string
   content: string
   folder: string
-  starred: boolean
+  summaryPending?: boolean
   updated: number
   art: number
+  image?: string
+  summary?: string
+  summaryType?: import('./api').SummaryType
 }
 export type Workspace = { notes: Note[], folders: string[] }
 const key = 'notemind.demo.v1'
@@ -30,7 +33,7 @@ export function loadWorkspace(): Workspace {
     // File previews may block browser storage. Keep the workspace usable in memory.
   }
   const notes = samples.map(([folder,title,content],i) => ({
-    id: String(i), folder,title,content,art:i%3, starred:i===0 || i===3,
+    id: String(i), folder,title,content,art:i%3,
     updated: Date.now() - ([12,120,300][i] ?? (i-2)*1440)*60000
   }))
   return {notes,folders:[...new Set(notes.map(n=>n.folder))]}
